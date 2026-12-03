@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jokić & Dončić">
+<meta name="theme-color" content="#0E2240">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Jokić & Dončić</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich wie eine Sportseite, Zahlen zuerst
+   IDEA: Anzeigetafel in der Halle – zwei Spieler, zwei Teamfarben
+   PICTURE: Scoreboard-Kopf mit den Karriere-Summen beider Spieler
+   COLOUR and TYPE: Nuggets-Navy/Gold und Lakers-Lila/Gold auf Weiß, Barlow Condensed für Zahlen
+   LAYOUT: Tabs oben, Karten und scrollbare Tabellen, auf dem iPhone einspaltig */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f7,#0b0f16);--card:light-dark(#ffffff,#141a24);--ink:light-dark(#10141b,#e9ecf1);--mut:light-dark(#5d6573,#9aa3b2);
+--line:light-dark(#e3e6eb,#263040);--j:#0E2240;--jg:#FEC524;--d:#552583;--dg:#FDB927;--dal:#0053BC;
+--jt:light-dark(var(--j),color-mix(in srgb,var(--j) 40%,white));--dt:light-dark(var(--d),color-mix(in srgb,var(--d) 40%,white));--jh:var(--jg);--dh:var(--dg);--ok:light-dark(#0a7a3d,#4cd38a);--bad:light-dark(#b3261e,#ff8a80);--soft:light-dark(#eef0f4,#1b2230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.num,.tabs a,.seg button{font-family:"Barlow Condensed",Barlow,sans-serif}
+h2{font-size:28px;line-height:1.1;margin:0 0 12px}h3{font-size:21px;margin:0 0 8px;line-height:1.15}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-right))}
+header.top{background:linear-gradient(90deg,var(--j) 0 50%,var(--d) 50% 100%);color:#fff;padding-top:env(safe-area-inset-top)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.side{padding:14px 16px 16px}
+.side .nm{font:700 clamp(22px,5vw,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.side .tm{font-size:13px;opacity:.85}
+.side .big{font:700 clamp(30px,8vw,56px)/1 "Barlow Condensed",sans-serif;margin-top:8px}
+.side.j .big{color:var(--jh)}.side.d .big{color:var(--dh)}
+.side .lb{font-size:13px;opacity:.85}
+.side .tri{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font:600 17px/1.2 "Barlow Condensed",sans-serif}
+.side .tri span b{display:block;font-size:22px}
+.status{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 16px;background:rgba(0,0,0,.28);font-size:13px}
+.status button{background:#fff;color:#111;border:0;border-radius:999px;padding:8px 14px;font:600 14px Barlow,sans-serif;min-height:36px;cursor:pointer}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none;padding:0 6px}
+nav.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:13px 12px;color:var(--mut);text-decoration:none;font-size:18px;font-weight:600;border-bottom:3px solid transparent;min-height:48px}
+.tabs a.on{color:var(--ink);border-color:var(--jg)}
+main{padding:18px 0 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--mut);padding:8px 12px;border-radius:8px;font-size:16px;font-weight:600;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card.j{border-top:5px solid var(--j)}.card.d{border-top:5px solid var(--d)}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.k div{background:var(--soft);border-radius:10px;padding:10px}
+.k b{display:block;font:700 clamp(24px,6vw,32px)/1.05 "Barlow Condensed",sans-serif}
+.k span{font-size:13px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}.row span:first-child{color:var(--mut)}.row b{text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:4px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip.g{background:#FEC52433;color:light-dark(#6b4d00,#ffd85e)}
+.note{font-size:13px;color:var(--mut)}
+.alert{border-left:5px solid var(--jg);background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line)}
+.btn{border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:600 15px Barlow,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.s{background:var(--soft);color:var(--ink)}.btn.x{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn:focus-visible,.seg button:focus-visible,.tabs a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--jg);outline-offset:2px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+th{font:600 14px "Barlow Condensed",sans-serif;color:var(--mut);background:var(--soft);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+th:first-child{background:var(--soft)}
+td.l,th.l{text-align:left}
+tr.sum td{font-weight:700;background:var(--soft)}tr.sum td:first-child{background:var(--soft)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+tr.dim td{color:var(--mut)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;margin-left:4px;color:#fff;vertical-align:1px}
+.aw{font-size:12px;color:light-dark(#7a5a00,#ffd85e);margin-left:6px}
+.sec{margin:6px 0 22px}.sec h3 .tag{font-size:13px}
+.hl{color:var(--jt)}.hd{color:var(--dt)}
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:16px Barlow,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:min(640px,100%);max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.rank b{font:700 26px "Barlow Condensed",sans-serif}
+.rk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rk div{background:var(--soft);border-radius:10px;padding:10px}
+.rk .note{display:block}
+.rk small{display:block;font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
+ol.aw-l{margin:4px 0 0;padding-left:22px}ol.aw-l li{margin:2px 0}
+@media(max-width:600px){.k,.rk{grid-template-columns:repeat(3,minmax(0,1fr))}.k b{font-size:24px}table{font-size:14px}th,td{padding:8px 7px}.side{padding:12px}.side .tri{gap:10px;font-size:15px}.side .tri span b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="board">
+    <div class="side j"><div class="nm">Nikola Jokić</div><div class="tm" id="hj-tm">Denver Nuggets</div><div class="big num" id="hj-p">–</div><div class="lb">Punkte gesamt (Regular + Playoffs + Preseason)</div><div class="tri" id="hj-t"></div></div>
+    <div class="side d"><div class="nm">Luka Dončić</div><div class="tm" id="hd-tm">Los Angeles Lakers</div><div class="big num" id="hd-p">–</div><div class="lb">Punkte gesamt (Regular + Playoffs + Preseason)</div><div class="tri" id="hd-t"></div></div>
+  </div>
+  <div class="status"><span id="st">Daten werden geladen …</span><button id="syncBtn" type="button">Jetzt aktualisieren</button></div>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#start">Übersicht</a><a href="#regular">Regular Season</a><a href="#playoffs">Playoffs</a><a href="#preseason">Preseason</a><a href="#gesamt">Gesamt</a><a href="#ehrungen">Auszeichnungen</a><a href="#eingabe">Eingabe & Daten</a>
+</nav>
+<main class="wrap" id="main"><p>Lade …</p></main>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* ---------- Stammdaten ---------- */
+const P={
+ jokic:{id:'jokic',espn:3112335,name:'Nikola Jokić',short:'Jokić',start:2016,cls:'j'},
+ doncic:{id:'doncic',espn:3945274,name:'Luka Dončić',short:'Dončić',start:2019,cls:'d'}
+};
+const PIDS=['jokic','doncic'];
+const TN={ATL:'Atlanta Hawks',BOS:'Boston Celtics',BKN:'Brooklyn Nets',CHA:'Charlotte Hornets',CHI:'Chicago Bulls',CLE:'Cleveland Cavaliers',DAL:'Dallas Mavericks',DEN:'Denver Nuggets',DET:'Detroit Pistons',GS:'Golden State Warriors',HOU:'Houston Rockets',IND:'Indiana Pacers',LAC:'LA Clippers',LAL:'Los Angeles Lakers',MEM:'Memphis Grizzlies',MIA:'Miami Heat',MIL:'Milwaukee Bucks',MIN:'Minnesota Timberwolves',NO:'New Orleans Pelicans',NY:'New York Knicks',OKC:'Oklahoma City Thunder',ORL:'Orlando Magic',PHI:'Philadelphia 76ers',PHX:'Phoenix Suns',POR:'Portland Trail Blazers',SAC:'Sacramento Kings',SA:'San Antonio Spurs',TOR:'Toronto Raptors',UTAH:'Utah Jazz',WSH:'Washington Wizards'};
+const ID2AB={1:'ATL',2:'BOS',3:'NO',4:'CHI',5:'CLE',6:'DAL',7:'DEN',8:'DET',9:'GS',10:'HOU',11:'IND',12:'LAC',13:'LAL',14:'MIA',15:'MIL',16:'MIN',17:'BKN',18:'NY',19:'ORL',20:'PHI',21:'PHX',22:'POR',23:'SAC',24:'SA',25:'OKC',26:'UTAH',27:'WSH',28:'TOR',29:'MEM',30:'CHA'};
+/* Teamfarben [Hauptfarbe, Zweitfarbe] – App färbt sich nach dem aktuellen Team */
+const TC={ATL:['#E03A3E','#C1D32F'],BOS:['#007A33','#BA9653'],BKN:['#000000','#FFFFFF'],CHA:['#1D1160','#00788C'],CHI:['#CE1141','#000000'],CLE:['#860038','#FDBB30'],DAL:['#00538C','#B8C4CA'],DEN:['#0E2240','#FEC524'],DET:['#C8102E','#1D42BA'],GS:['#1D428A','#FFC72C'],HOU:['#CE1141','#C4CED4'],IND:['#002D62','#FDBB30'],LAC:['#C8102E','#1D428A'],LAL:['#552583','#FDB927'],MEM:['#5D76A9','#12173F'],MIA:['#98002E','#F9A01B'],MIL:['#00471B','#EEE1C6'],MIN:['#0C2340','#78BE20'],NO:['#0C2340','#C8102E'],NY:['#006BB6','#F58426'],OKC:['#007AC1','#EF3B24'],ORL:['#0077C0','#C4CED4'],PHI:['#006BB6','#ED174C'],PHX:['#1D1160','#E56020'],POR:['#E03A3E','#000000'],SAC:['#5A2D81','#63727A'],SA:['#000000','#C4CED4'],TOR:['#CE1141','#000000'],UTAH:['#002B5C','#F9A01B'],WSH:['#002B5C','#E31837']};
+const lum=h=>{const n=parseInt(h.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function applyColors(){const st=document.documentElement.style;for(const [pid,k] of [['jokic','j'],['doncic','d']]){const c=TC[S.meta.team[pid]]||['#333333','#FFFFFF'];st.setProperty('--'+k,c[0]);st.setProperty('--'+k+'g',c[1]);st.setProperty('--'+k+'h',Math.abs(lum(c[1])-lum(c[0]))>.25?c[1]:'#FFFFFF')}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',TC[S.meta.team.jokic]?.[0]||'#0E2240')}
+const AB2ID={};for(const k in ID2AB)AB2ID[ID2AB[k]]=k;
+const ALIAS={GSW:'GS',NYK:'NY',NOP:'NO',SAS:'SA',UTA:'UTAH',WAS:'WSH',PHO:'PHX',BRK:'BKN',CHO:'CHA'};
+const norm=a=>{a=String(a||'').toUpperCase();return ALIAS[a]||a};
+const TL={RS:'Regular Season',PO:'Playoffs',PRE:'Preseason'};
+
+/* Saisonwerte: Summen (Basketball-Reference, Stand 03.12.2026). DD/Team-Bilanz/Trainer/Runde aus deiner Excel-Datei, korrigiert. */
+/* pid, Saison-Endjahr, Typ, Team, Spiele, Pkt, Reb, Ast, DD, TD, Team-S, Team-N, Trainer, Runde, Gegner, Notiz, seedUntil */
+const SEED=[
+['jokic',2016,'RS','DEN',80,796,560,189,16,0,33,49,'M. Malone'],
+['jokic',2017,'RS','DEN',73,1221,718,359,39,6,40,42,'M. Malone'],
+['jokic',2018,'RS','DEN',75,1385,803,458,38,10,46,36,'M. Malone'],
+['jokic',2019,'RS','DEN',80,1604,865,580,56,12,54,28,'M. Malone'],
+['jokic',2020,'RS','DEN',73,1456,711,512,43,13,46,27,'M. Malone'],
+['jokic',2021,'RS','DEN',72,1898,780,599,60,16,47,25,'M. Malone'],
+['jokic',2022,'RS','DEN',74,2004,1019,584,66,19,48,34,'M. Malone'],
+['jokic',2023,'RS','DEN',69,1690,817,678,58,29,53,29,'M. Malone'],
+['jokic',2024,'RS','DEN',79,2085,976,708,68,25,57,25,'M. Malone'],
+['jokic',2025,'RS','DEN',70,2071,892,716,59,34,50,32,'M. Malone / D. Adelman'],
+['jokic',2026,'RS','DEN',65,1799,836,697,56,34,54,28,'D. Adelman'],
+['jokic',2027,'RS','DEN',19,463,210,167,null,4,null,null,'D. Adelman','','','',"2026-12-02"],
+['jokic',2019,'PO','DEN',14,352,182,118,12,4,7,7,'M. Malone','Halbfinale West','Portland Trail Blazers'],
+['jokic',2020,'PO','DEN',19,464,187,109,10,1,9,10,'M. Malone','Finale West','Los Angeles Lakers'],
+['jokic',2021,'PO','DEN',10,298,116,50,6,1,4,6,'M. Malone','Halbfinale West','Phoenix Suns'],
+['jokic',2022,'PO','DEN',5,155,66,29,4,0,1,4,'M. Malone','Viertelfinale West','Golden State Warriors'],
+['jokic',2023,'PO','DEN',20,600,269,190,18,10,16,4,'M. Malone','NBA-Meister','Miami Heat'],
+['jokic',2024,'PO','DEN',12,344,161,104,8,2,7,5,'M. Malone','Halbfinale West','Minnesota Timberwolves'],
+['jokic',2025,'PO','DEN',14,367,178,112,11,3,7,7,'D. Adelman','Halbfinale West','Oklahoma City Thunder'],
+['jokic',2026,'PO','DEN',6,155,79,57,6,2,2,4,'D. Adelman','Viertelfinale West','Minnesota Timberwolves'],
+['doncic',2019,'RS','DAL',72,1526,563,429,24,8,33,49,'R. Carlisle'],
+['doncic',2020,'RS','DAL',61,1759,573,538,39,17,43,32,'R. Carlisle'],
+['doncic',2021,'RS','DAL',66,1830,527,567,26,11,42,30,'R. Carlisle'],
+['doncic',2022,'RS','DAL',65,1847,593,568,44,10,52,30,'J. Kidd'],
+['doncic',2023,'RS','DAL',66,2138,569,529,34,10,38,44,'J. Kidd'],
+['doncic',2024,'RS','DAL',70,2370,647,686,49,21,50,32,'J. Kidd'],
+['doncic',2025,'RS','DAL',22,619,183,172,10,3,26,24,'J. Kidd','','','bis Trade 02.02.2025'],
+['doncic',2025,'RS','LAL',28,789,226,211,11,2,18,8,'JJ Redick','','','ab Trade 02.02.2025'],
+['doncic',2026,'RS','LAL',64,2143,495,530,31,8,53,29,'JJ Redick'],
+['doncic',2027,'RS','LAL',19,681,120,146,null,0,null,null,'JJ Redick','','','',"2026-12-02"],
+['doncic',2020,'PO','DAL',6,186,59,52,2,2,2,4,'R. Carlisle','Viertelfinale West','LA Clippers'],
+['doncic',2021,'PO','DAL',7,250,55,72,4,1,3,4,'R. Carlisle','Viertelfinale West','LA Clippers'],
+['doncic',2022,'PO','DAL',15,475,147,96,10,0,9,9,'J. Kidd','Finale West','Golden State Warriors'],
+['doncic',2024,'PO','DAL',22,635,208,178,16,7,13,9,'J. Kidd','NBA-Finale','Boston Celtics'],
+['doncic',2025,'PO','LAL',5,151,35,29,1,0,1,4,'JJ Redick','Viertelfinale West','Minnesota Timberwolves'],
+['doncic',2026,'PO','LAL',0,0,0,0,0,0,4,6,'JJ Redick','Halbfinale West','Oklahoma City Thunder','verletzt – kein Einsatz']
+];
+const SEED_VERSION=1;
+
+/* Auszeichnungen: Saison-Endjahr */
+const AW={
+ jokic:[['MVP','MVP',[2021,2022,2024]],['FMVP','Finals-MVP',[2023]],['CH','NBA-Meister',[2023]],['WCF','West-Finals-MVP',[2023]],['AS','All-Star',[2019,2020,2021,2022,2023,2024,2025,2026]],['N1','All-NBA 1st Team',[2019,2021,2022,2024,2025,2026]],['N2','All-NBA 2nd Team',[2020,2023]],['N3','All-NBA 3rd Team',[]],['ROY','Rookie of the Year',[]],['RK','All-Rookie 1st Team',[2016]],['SC','Scoring-Champion',[]]],
+ doncic:[['MVP','MVP',[]],['FMVP','Finals-MVP',[]],['CH','NBA-Meister',[]],['WCF','West-Finals-MVP',[2024]],['AS','All-Star',[2020,2021,2022,2023,2024,2025,2026]],['N1','All-NBA 1st Team',[2020,2021,2022,2023,2024,2026]],['N2','All-NBA 2nd Team',[]],['N3','All-NBA 3rd Team',[]],['ROY','Rookie of the Year',[2019]],['RK','All-Rookie 1st Team',[2019]],['SC','Scoring-Champion',[2024,2026]]]
+};
+const AW_SHORT={MVP:'MVP',FMVP:'FMVP',CH:'Meister',WCF:'WCF-MVP',AS:'AS',N1:'1st',N2:'2nd',N3:'3rd',ROY:'ROY',RK:'Rookie',SC:'Top-Scorer'};
+const AW_X={jokic:['Olympia-Silber 2016 und -Bronze 2024 mit Serbien','Erste Saison mit Triple-Double-Schnitt: 2024/25 (29,6 / 12,7 / 10,2)'],doncic:['EuroBasket-Gold 2017 mit Slowenien','EuroLeague-MVP 2018 (Real Madrid, vor der NBA)']};
+
+/* All-Time-Listen (NBA/ABA, Regular Season, Basketball-Reference, Stand 03.12.2026) – [Rang, Name, Summe] ohne Jokić/Dončić */
+const LEAD={
+pts:{label:'Punkte',rows:[[48,'Walt Bellamy',20941],[49,'Pau Gasol',20894],[50,'Bob Pettit',20880],[51,'David Robinson',20790],[52,'LaMarcus Aldridge',20558],[53,'Mitch Richmond',20497],[54,'Joe Johnson',20407],[55,'Tom Chambers',20049],[56,'Antawn Jamison',20042],[57,'Anthony Davis',19840],[58,'John Stockton',19711],[59,'Paul George',19664],[60,'Bernard King',19655],[61,'Clifford Robinson',19591],[62,'Walter Davis',19521],[63,'Dwight Howard',19485],[64,'Tony Parker',19473],[65,'Terry Cummings',19460],[66,'Jamal Crawford',19419],[67,'Bob Lanier',19248],[68,'Eddie Johnson',19202],[69,'Gail Goodrich',19181],[70,'Reggie Theus',19015],[71,'Dale Ellis',19004],[72,'Scottie Pippen',18940],[73,'Jason Terry',18881],[74,'Chet Walker',18831],[75,'Isiah Thomas',18822],[76,'Bob McAdoo',18787],[77,'Kyrie Irving',18767],[78,'Devin Booker',18604],[79,'Zach Randolph',18578],[81,'Mark Aguirre',18458],[82,'Dolph Schayes',18438],[83,'Brook Lopez',18433],[84,'Tracy McGrady',18381],[85,'Glen Rice',18336],[86,'Dave Bing',18327],[87,'World B. Free',17955],[88,'Calvin Murphy',17949],[89,'Lou Hudson',17940],[90,'Chris Mullin',17911],[91,'Lenny Wilkens',17772],[92,'Bailey Howell',17770],[93,'Nikola Vučević',17754],[94,'Magic Johnson',17707],[95,'Shawn Marion',17700],[96,'Rudy Gay',17642],[97,'Klay Thompson',17626],[98,'Rolando Blackman',17623],[99,'Otis Thorpe',17600],[100,'Jrue Holiday',17579],[101,'Jason Kidd',17529],[102,'Earl Monroe',17454],[103,'Ron Boone',17437],[104,'Steve Nash',17387],[105,'Kevin McHale',17335],[106,'Bradley Beal',17306],[106,'Michael Finley',17306],[108,'Jack Sikma',17287],[109,'Kevin Willis',17253],[110,'Jeff Malone',17231],[111,'Chris Bosh',17189],[112,'Chris Webber',17182],[113,'Grant Hill',17137],[114,'Spencer Haywood',17111],[115,'CJ McCollum',17041],[116,'George McGinnis',17009],[117,'Bob Cousy',16960],[118,'Elton Brand',16827],[119,'Karl-Anthony Towns',16814],[120,'Buck Williams',16784],[121,'Mike Conley',16763],[122,'Latrell Sprewell',16712],[123,'Jimmy Butler',16658],[124,'Kawhi Leonard',16585],[125,'Tiny Archibald',16481],[126,'Tobias Harris',16440],[127,'Jerry Stackhouse',16409],[128,'Joe Dumars',16401],[129,'Kyle Lowry',16373],[130,'James Worthy',16320],[131,'Billy Cunningham',16310],[132,'Stephon Marbury',16297],[133,'Andre Miller',16278],[134,'Paul Arizin',16266],[135,'Randy Smith',16262],[136,'Juwan Howard',16159],[137,'Derek Harper',16006],[137,'Rasheed Wallace',16006],[139,"Amar'e Stoudemire",15994],[140,'Kiki Vandeweghe',15980],[141,'Pete Maravich',15948],[142,'Jack Twyman',15840],[143,'Chauncey Billups',15802],[144,'Donovan Mitchell',15776],[145,'Detlef Schrempf',15761],[146,'Richard Hamilton',15708],[148,'Larry Nance',15687],[149,'Kevin Love',15669],[150,'Jeff Hornacek',15659],[151,'Antoine Walker',15647],[152,'Sam Cassell',15635],[153,'Julius Randle',15626],[154,'Lou Williams',15593],[155,'Terry Porter',15586],[156,'Walt Frazier',15581],[157,'Rashard Lewis',15579],[158,'Dennis Johnson',15535],[159,'Bob Dandridge',15530],[160,'Sam Jones',15411]]},
+reb:{label:'Rebounds',rows:[[29,'Dirk Nowitzki',11489],[30,'Elgin Baylor',11463],[31,'Pau Gasol',11305],[32,'Dolph Schayes',11256],[33,'Dan Issel',11133],[34,'Bill Bridges',11054],[35,'DeAndre Jordan',10898],[36,'Jack Sikma',10816],[37,'Rudy Gobert',10787],[38,'Nikola Vučević',10766],[39,'Caldwell Jones',10685],[40,'Julius Erving',10525],[41,'David Robinson',10497],[42,'Ben Wallace',10482],[43,'Tyson Chandler',10467],[44,'Dave Cowens',10444],[45,'Bill Laimbeer',10400],[46,'Otis Thorpe',10370],[47,'Zach Randolph',10208],[48,'Shawn Marion',10101],[49,'Red Kerr',10092],[50,'Kevin Love',9712],[51,'Bob Lanier',9698],[52,'Sam Lacey',9687],[53,'Zelmo Beaty',9665],[54,'Dave DeBusschere',9618],[55,'Mel Daniels',9528],[56,'Marcus Camby',9513],[57,'A.C. Green',9473],[58,'Horace Grant',9443],[59,'Bailey Howell',9383],[60,'Vlade Divac',9326],[61,'Maurice Lucas',9306],[62,'Al Horford',9235],[63,'George McGinnis',9233],[65,'Giannis Antetokounmpo',9126],[66,'Johnny Green',9083],[67,'Jonas Valančiūnas',9052],[68,'Elton Brand',9040],[69,'Russell Westbrook',9025],[70,'Larry Bird',8974],[71,'Billy Paultz',8959],[72,'Shawn Kemp',8834],[73,'Anthony Davis',8819],[74,'LaMarcus Aldridge',8736],[75,'Jason Kidd',8725],[76,'Leroy Ellis',8709],[77,'Spencer Haywood',8675],[78,'Michael Cage',8646],[79,'Terry Cummings',8630],[80,'Dale Davis',8605],
+[208,'Joe Graboski',5999],[209,'Hot Rod Williams',5998],[210,'Alton Lister',5996],[211,'Tom Owens',5985],[212,'Paul George',5969],[213,'Emeka Okafor',5967],[214,'Elmore Smith',5962],[215,'Vern Mikkelsen',5940],[216,'Bam Adebayo',5924],[217,'George Johnson',5887],[218,'Gar Heard',5876],[219,'Jarrett Allen',5869],[220,'Vin Baker',5867],[221,'Neil Johnston',5856],[222,'Nenê',5828],[223,'Enes Freedom',5822],[223,'Mason Plumlee',5822],[225,'Christian Laettner',5806],[226,'Tom Sanders',5798],[227,'Udonis Haslem',5791],[228,'Reggie Evans',5765],[229,'Taj Gibson',5754],[230,'Tom Heinsohn',5749],[231,'Tom Boerwinkle',5745],[232,'Bobby Jones',5739],[233,'Bob Dandridge',5715],[234,'Troy Murphy',5708],[235,'Rich Kelley',5678],[236,'Danny Schayes',5671],[237,'Jusuf Nurkić',5670],[238,'Hal Greer',5665],[239,'Nicolas Batum',5656],[240,'Ray Felix',5654],[241,'Brian Grant',5622],[242,'Drew Gooden',5618],[243,'Tom Gola',5617],[244,'Jerry Sloan',5615],[245,'Derrick Favors',5608],[246,'George Gervin',5602],[247,'Tom Gugliotta',5589],[248,'Chris Kaman',5582],[249,'Jim Eakins',5578],[250,'Otto Moore',5575]]},
+ast:{label:'Assists',rows:[[14,'Rod Strickland',7987],[15,'Rajon Rondo',7584],[16,'Maurice Cheeks',7392],[17,'Lenny Wilkens',7211],[18,'Terry Porter',7160],[19,'Kyle Lowry',7110],[20,'Tim Hardaway',7095],[21,'Tony Parker',7036],[22,'Bob Cousy',6955],[23,'Guy Rodgers',6917],[24,'Jrue Holiday',6859],[25,'Deron Williams',6819],[26,'Mike Conley',6795],[27,'Stephen Curry',6782],[28,'Muggsy Bogues',6726],[29,'Kevin Johnson',6711],[30,'Derek Harper',6577],[31,'Tiny Archibald',6476],[32,'Stephon Marbury',6471],[33,'John Lucas',6454],[34,'Reggie Theus',6453],[35,'Norm Nixon',6386],[36,'Kobe Bryant',6306],[38,'Jerry West',6238],[39,'Damian Lillard',6145],[40,'Scottie Pippen',6135],[41,'Clyde Drexler',6125],[42,'John Havlicek',6114],[43,'Baron Davis',6025],[44,'Mookie Blaylock',5972],[45,'Sam Cassell',5939],[46,'Avery Johnson',5846],[47,'Nick Van Exel',5777],[48,'John Wall',5735],[49,'Dwyane Wade',5701],[50,'Larry Bird',5695],[51,'Kareem Abdul-Jabbar',5660],[52,'Chauncey Billups',5636],[53,'Michael Jordan',5633],[54,'Allen Iverson',5624],[55,'Mike Bibby',5517],[56,'Dennis Johnson',5499],[57,'Kevin Garnett',5445],[58,'Draymond Green',5428],[59,'Jason Terry',5415],[60,'Dave Bing',5397],[61,'Damon Stoudamire',5371],[62,'Kevin Durant',5363],[63,'Kevin Porter',5314],[64,'Jeff Hornacek',5281],[65,'Karl Malone',5248],[66,'DeMar DeRozan',5223],[67,'Rickey Green',5221],[68,'Norm Van Lier',5217],[69,'Kenny Anderson',5196],[70,'Julius Erving',5176],[71,'Sleepy Floyd',5175],[72,'Ricky Rubio',5160],[73,'José Calderón',5148],[74,'Andre Iguodala',5147],[75,'Raymond Felton',5096],[76,'Trae Young',5052],[77,'Walt Frazier',5040],[78,'Joe Johnson',5001],[79,'Rick Barry',4952],[80,'Nate McMillan',4893],[81,'Doc Rivers',4889],[82,'Mark Price',4863],[83,'Gail Goodrich',4805],[84,'Vince Carter',4714],[85,'Brad Davis',4709],[86,'Paul Pierce',4708],[87,'Fat Lever',4696],[88,'Louie Dampier',4687],[89,'Wilt Chamberlain',4643],[90,'Joe Dumars',4612],[91,'Jason Williams',4611],[92,'Gus Williams',4597],[93,'Jeff Teague',4585],[94,'Giannis Antetokounmpo',4582],[95,'Jamal Crawford',4541],[96,'Hal Greer',4540],[97,'Sherman Douglas',4536],[98,'Jameer Nelson',4508],[99,'Randy Smith',4487],[100,'Dennis Schröder',4482],[101,'Brevin Knight',4481],[102,'Kyrie Irving',4439],[103,'Don Buse',4425],[104,'Terrell Brandon',4407],[105,'Goran Dragić',4405],[106,'Calvin Murphy',4402],[108,'Ray Allen',4361],[109,'Alex English',4351],[110,'Spud Webb',4342],[111,'Jay Humphries',4339],[112,'Vern Fleming',4293]]}
+};
+
+/* ---------- Hilfen ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(n,d=0)=>n==null||isNaN(n)?'–':Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const avg=(a,g)=>g>0?nf(a/g,1):'–';
+const pct=(w,l)=>(w+l)>0?nf(w*100/(w+l),1)+' %':'–';
+const lab=s=>String(s-1).slice(2)+'/'+String(s).slice(2);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const dLoc=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})};
+const dtLoc=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr'};
+const dayOf=iso=>{const d=new Date(iso);return isNaN(d)?String(iso).slice(0,10):ymd(d)};
+const seasonOf=iso=>{const d=new Date(iso);const y=d.getFullYear(),m=d.getMonth()+1;return m>=8?y+1:y};
+const curSeason=()=>seasonOf(new Date().toISOString());
+const tag=t=>`<span class="tag" style="background:${(TC[t]||['#666'])[0]}">${esc(t)}</span>`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+
+/* ---------- Speicher: IndexedDB auf dem Gerät ---------- */
+const DB={db:null,mem:{},
+ open(){return new Promise(res=>{try{const r=indexedDB.open('jokic-doncic-stats',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{DB.db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}})},
+ get(k){return new Promise(res=>{if(!DB.db)return res(DB.mem[k]);try{const q=DB.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(DB.mem[k])}})},
+ put(k,v){return new Promise(res=>{DB.mem[k]=v;if(!DB.db)return res(false);try{const tx=DB.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
+};
+let S={rows:[],games:[],sched:{},meta:{}};
+const defMeta=()=>({team:{jokic:'DEN',doncic:'LAL'},trades:[{pid:'doncic',date:'2025-02-02',from:'DAL',to:'LAL'}],dnp:{jokic:[],doncic:[]},awX:[],backfill:{},schedBack:false,lastSync:0,pf:'all',view:'avg',seed:SEED_VERSION});
+const seedRows=()=>SEED.map(a=>({pid:a[0],s:a[1],t:a[2],team:a[3],g:a[4],pts:a[5],reb:a[6],ast:a[7],dd:a[8],td:a[9],tw:a[10],tl:a[11],coach:a[12]||'',round:a[13]||'',opp:a[14]||'',note:a[15]||'',seedUntil:a[16]||null}));
+let saveT=null;
+const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{await DB.put('state',S)},300)};
+
+/* ---------- Berechnung ---------- */
+const isDD=g=>[g.pts,g.reb,g.ast,g.stl||0,g.blk||0].filter(v=>v>=10).length;
+function schedRec(team,s,t){const l=S.sched?.[team]?.[s]?.[t];if(!l)return null;let w=0,lo=0;for(const e of l){if(e.done&&e.res==='W')w++;else if(e.done&&e.res==='L')lo++}return w+lo?{w,l:lo}:null}
+function defCoach(pid,team,s){const r=S.rows.filter(x=>x.pid===pid&&x.team===team&&x.coach).sort((a,b)=>b.s-a.s)[0];return r?r.coach:''}
+function merged(pid,t){
+ const map=new Map();
+ S.rows.forEach((r,i)=>{if(r.pid===pid&&r.t===t)map.set(r.s+'|'+r.team,{...r,_o:i})});
+ const groups={};
+ for(const g of S.games){if(g.pid!==pid||g.t!==t)continue;(groups[g.s+'|'+g.team]=groups[g.s+'|'+g.team]||[]).push(g)}
+ for(const k in groups){
+  let r=map.get(k);const gs=groups[k];
+  if(!r){const [s,team]=k.split('|');r={pid,t,s:+s,team,g:0,pts:0,reb:0,ast:0,dd:0,td:0,tw:null,tl:null,coach:defCoach(pid,team,+s),round:'',opp:'',note:'',virt:true,_o:1e6+Math.min(...gs.map(x=>+new Date(x.date)))};map.set(k,r)}
+  let use=[];
+  if(r.seedUntil)use=gs.filter(x=>dayOf(x.date)>r.seedUntil);
+  else if(r.virt||r.fromGames||!(r.g>0))use=gs;
+  r.pw=0;r.pl=0;
+  for(const x of use){const n=isDD(x);r.g+=1;r.pts+=x.pts;r.reb+=x.reb;r.ast+=x.ast;if(r.dd!=null&&n>=2)r.dd++;if(n>=3)r.td++;if(x.res==='W')r.pw++;else if(x.res==='L')r.pl++}
+  if(r.fromGames||r.virt){if(t==='PO'&&!r.opp){const last=gs.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[0];if(last){r.opp=TN[last.opp]||last.opp;r.round=r.round||roundOf(last.note)}}}
+ }
+ const out=[...map.values()];
+ for(const r of out){if(r.tw==null){const sr=schedRec(r.team,r.s,t);if(sr){r.tw=sr.w;r.tl=sr.l;r.twAuto=true}}}
+ return out.sort((a,b)=>a.s-b.s||a._o-b._o);
+}
+function roundOf(n){n=String(n||'');if(/NBA Finals/i.test(n))return 'NBA-Finale';if(/Conf.*Final|West Finals|East Finals/i.test(n))return 'Finale West';if(/Semi/i.test(n))return 'Halbfinale West';if(/1st Round|First Round/i.test(n))return 'Viertelfinale West';return ''}
+function sum(rows){const o={g:0,pts:0,reb:0,ast:0,dd:0,td:0,tw:0,tl:0,ddUnk:false,seasons:0};for(const r of rows){o.g+=r.g||0;o.pts+=r.pts||0;o.reb+=r.reb||0;o.ast+=r.ast||0;if(r.dd==null)o.ddUnk=true;else o.dd+=r.dd;o.td+=r.td||0;if(r.g>0&&r.tw!=null){o.tw+=r.tw;o.tl+=r.tl||0}if(r.g>0)o.seasons++}return o}
+function rankOf(cat,x){
+ const rows=LEAD[cat].rows;const last=rows[rows.length-1];
+ const tie=rows.find(r=>r[2]===x);
+ const next=rows.filter(r=>r[2]>x).sort((a,b)=>a[2]-b[2])[0]||null;
+ const below=rows.filter(r=>r[2]<x).sort((a,b)=>b[2]-a[2])[0]||null;
+ if(!below&&!tie)return {out:true,last};
+ if(tie)return {rank:tie[0],exact:true,next};
+ if(!next)return {top:rows[0][0]-1,exact:true};
+ /* zwischen next und below fehlen nur der Spieler selbst bzw. Gleichstände → genau; sonst Lücke in der Liste */
+ const exact=below[0]-next[0]<=2;
+ return {rank:next[0]+1,hi:below[0],exact,next};
+}
+function rankHtml(cat,x){
+ const r=rankOf(cat,x);let main,sub='';
+ if(r.out){main='> '+nf(r.last[0]);sub=`Platz ${nf(r.last[0])} hat ${nf(r.last[2])} – es fehlen ${nf(r.last[2]-x+1)}`}
+ else if(r.top){main='≤ '+nf(r.top);sub='über der hinterlegten Liste'}
+ else{main=r.exact?nf(r.rank)+'.':nf(r.rank)+'.–'+nf(r.hi)+'.';sub=r.next?`vor ihm: ${esc(r.next[1])} (${nf(r.next[2])}) – noch ${nf(r.next[2]-x+1)}`:''}
+ return `<div><span class="note">${LEAD[cat].label} · ${nf(x)}</span><b class="num">${main}</b><small>${sub}</small></div>`;
+}
+function awSeason(pid,s){const out=[];for(const [k,,ys] of allAw(pid)){const i=ys.indexOf(s);if(i>=0)out.push(AW_SHORT[k]+(['AS','N1','N2','N3','MVP','SC'].includes(k)?' '+(i+1):''))}return out.join(' · ')}
+function allAw(pid){return AW[pid].map(([k,l,ys])=>{const extra=(S.meta.awX||[]).filter(a=>a.pid===pid&&a.k===k).map(a=>a.s);return [k,l,[...new Set([...ys,...extra])].sort((a,b)=>a-b)]})}
+
+/* ---------- ESPN-Abruf (nur außerhalb des Claude-Fensters möglich) ---------- */
+const BASE='https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba';
+const SITE='https://site.api.espn.com/apis/site/v2/sports/basketball/nba';
+async function getJ(url){const c=new AbortController();const t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+function parseGL(j,pid,sDefault){
+ const L=(j.labels||[]).map(x=>String(x).toUpperCase());const ix=n=>L.indexOf(n);
+ const iP=ix('PTS'),iR=ix('REB'),iA=ix('AST'),iS=ix('STL'),iB=ix('BLK');
+ const ev=j.events||{};const out=[];const seen=new Set();
+ for(const st of j.seasonTypes||[]){
+  const nm=String(st.displayName||'');let t=/pre/i.test(nm)?'PRE':/post|playoff/i.test(nm)?'PO':/regular/i.test(nm)?'RS':null;if(!t)continue;
+  const m=nm.match(/(\d{4})-(\d{2})/);const s=m?(+m[1]+1):sDefault;
+  for(const cat of st.categories||[]){if(cat.type&&cat.type!=='event')continue;
+   for(const e of cat.events||[]){const id=String(e.eventId||'');if(!id||seen.has(id))continue;seen.add(id);
+    const E=ev[id]||{};const v=e.stats||[];const num=i=>i<0?0:(parseFloat(v[i])||0);
+    let team=norm(E.team&&E.team.abbreviation);
+    if(!team&&E.opponent){const oid=String(E.opponent.id);const tid=String(E.homeTeamId)===oid?E.awayTeamId:E.homeTeamId;team=ID2AB[tid]||''}
+    out.push({id,pid,s,t,team,date:E.gameDate||'',opp:norm(E.opponent&&E.opponent.abbreviation),home:E.atVs!=='@',res:E.gameResult||'',sc:E.score||'',note:E.eventNote||'',pts:num(iP),reb:num(iR),ast:num(iA),stl:num(iS),blk:num(iB),src:'auto'});
+   }}
+ }
+ return out;
+}
+function parseSched(j,team){
+ const out=[];
+ for(const e of j.events||[]){const c=(e.competitions||[])[0]||{};const cs=c.competitors||[];
+  const us=cs.find(x=>norm(x.team&&x.team.abbreviation)===team)||cs.find(x=>String(x.id)===String(AB2ID[team]));const th=cs.find(x=>x!==us);if(!us||!th)continue;
+  const st=(c.status||e.status||{}).type||{};const sv=x=>x.score&&typeof x.score==='object'?(x.score.displayValue||x.score.value||''):(x.score||'');
+  const done=!!st.completed;let res=null;if(done){if(us.winner===true)res='W';else if(th.winner===true)res='L';else{const a=parseFloat(sv(us)),b=parseFloat(sv(th));if(!isNaN(a)&&!isNaN(b))res=a>b?'W':'L'}}
+  out.push({id:String(e.id),date:e.date,done,home:us.homeAway==='home',opp:norm(th.team&&th.team.abbreviation),res,sc:done?sv(us)+':'+sv(th):'',note:(c.notes&&c.notes[0]&&c.notes[0].headline)||''});
+ }
+ return out;
+}
+function applyGames(pid,s,list,types){
+ for(const t of types){
+  const l=list.filter(g=>g.t===t);if(!l.length)continue;
+  const days=new Set(l.map(g=>g.t+dayOf(g.date)));
+  S.games=S.games.filter(g=>!(g.pid===pid&&g.s===s&&g.t===t&&(g.src==='auto'||days.has(g.t+dayOf(g.date)))));
+  S.games.push(...l);
+  for(const r of S.rows){if(r.pid===pid&&r.s===s&&r.t===t&&r.seedUntil){r.g=0;r.pts=0;r.reb=0;r.ast=0;r.dd=0;r.td=0;r.seedUntil=null;r.fromGames=true}}
+ }
+}
+let busy=false;
+async function sync(manual){
+ if(busy)return;busy=true;setSt('Lade aktuelle Daten von ESPN …');
+ const cur=curSeason();let okPids=[];
+ try{
+  for(const pid of PIDS){const p=P[pid];
+   try{const a=await getJ(`${BASE}/athletes/${p.espn}`);const ab=norm(a&&a.athlete&&a.athlete.team&&a.athlete.team.abbreviation);
+    if(ab&&TN[ab]&&ab!==S.meta.team[pid]){S.meta.trades.push({pid,date:today(),from:S.meta.team[pid],to:ab,auto:true});toast(`${p.short}: Wechsel erkannt – jetzt ${TN[ab]}`);S.meta.team[pid]=ab}
+   }catch(e){if(e.name==='TypeError'||e.name==='AbortError')throw e}
+   const gl=await getJ(`${BASE}/athletes/${p.espn}/gamelog?season=${cur}`);
+   applyGames(pid,cur,parseGL(gl,pid,cur),['RS','PO','PRE']);okPids.push(pid);
+   if(!S.meta.backfill[pid]){
+    for(let s=p.start;s<cur;s++){setSt(`Lade Preseason-Historie ${p.short} ${lab(s)} …`);try{const g2=await getJ(`${BASE}/athletes/${p.espn}/gamelog?season=${s}`);applyGames(pid,s,parseGL(g2,pid,s).filter(g=>g.t==='PRE'),['PRE'])}catch(e){}await sleep(200)}
+    S.meta.backfill[pid]=true;
+   }
+  }
+  const teams=new Set(PIDS.map(p=>S.meta.team[p]));
+  for(const tm of teams){S.sched[tm]=S.sched[tm]||{};S.sched[tm][cur]={};
+   for(const [st,t] of [[1,'PRE'],[2,'RS'],[3,'PO']]){try{const sc=await getJ(`${SITE}/teams/${AB2ID[tm]}/schedule?season=${cur}&seasontype=${st}`);S.sched[tm][cur][t]=parseSched(sc,tm)}catch(e){}}}
+  if(!S.meta.schedBack){const pairs=new Set(S.games.filter(g=>g.t==='PRE'&&g.s<cur).map(g=>g.team+'|'+g.s));
+   for(const k of pairs){const [tm,s]=k.split('|');setSt(`Lade Preseason-Bilanz ${tm} ${lab(+s)} …`);try{const sc=await getJ(`${SITE}/teams/${AB2ID[tm]}/schedule?season=${s}&seasontype=1`);S.sched[tm]=S.sched[tm]||{};S.sched[tm][s]=S.sched[tm][s]||{};S.sched[tm][s].PRE=parseSched(sc,tm)}catch(e){}await sleep(150)}
+   S.meta.schedBack=true}
+  autoDnp(okPids,cur);
+  S.meta.lastSync=Date.now();S.meta.online=true;save();render();setSt('Automatisch aktualisiert: '+new Date().toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' Uhr');
+  if(manual)toast('Daten sind aktuell');
+ }catch(e){
+  S.meta.online=false;save();
+  setSt(isEmbedded()?'Automatik nur in der App-Version auf dem Home-Bildschirm – hier manuell eintragen':'Keine Verbindung – Spiele lassen sich manuell eintragen');
+  if(manual)toast('Online-Abruf nicht möglich');render();
+ }
+ busy=false;
+}
+function isEmbedded(){try{return window.self!==window.top}catch(e){return true}}
+function autoDnp(pids,cur){
+ const lim=Date.now()-4*3600e3;
+ for(const pid of pids){const tm=S.meta.team[pid];const sc=S.sched[tm]&&S.sched[tm][cur];if(!sc)continue;
+  for(const t of ['PRE','RS','PO'])for(const e of sc[t]||[]){if(!e.done||new Date(e.date)>lim)continue;if(hasGame(pid,e))continue;if(!S.meta.dnp[pid].includes(e.id))S.meta.dnp[pid].push(e.id)}}
+}
+const hasGame=(pid,e)=>S.games.some(g=>g.pid===pid&&(g.id===e.id||dayOf(g.date)===dayOf(e.date)));
+function pending(pid){
+ const cur=curSeason(),tm=S.meta.team[pid];const sc=S.sched[tm]&&S.sched[tm][cur];if(!sc)return [];
+ const out=[];for(const t of ['PRE','RS','PO'])for(const e of sc[t]||[]){if(e.done&&!hasGame(pid,e)&&!S.meta.dnp[pid].includes(e.id))out.push({...e,t})}
+ return out.sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+function nextGame(pid){const cur=curSeason(),tm=S.meta.team[pid];const sc=S.sched[tm]&&S.sched[tm][cur];if(!sc)return null;const now=Date.now();
+ return ['PRE','RS','PO'].flatMap(t=>(sc[t]||[]).map(e=>({...e,t}))).filter(e=>!e.done&&new Date(e.date)>now-3*3600e3).sort((a,b)=>new Date(a.date)-new Date(b.date))[0]||null}
+function lastEntry(pid){let d=null;for(const r of S.rows)if(r.pid===pid&&r.seedUntil&&(!d||r.seedUntil>d))d=r.seedUntil;for(const g of S.games)if(g.pid===pid&&g.t!=='PRE'){const x=dayOf(g.date);if(!d||x>d)d=x}return d}
+const setSt=m=>{$('#st').textContent=m};
+
+/* ---------- Darstellung ---------- */
+const pf=()=>S.meta.pf||'all';
+const pids=()=>pf()==='all'?PIDS:[pf()];
+function filterBar(withView){
+ const b=(v,l)=>`<button type="button" data-pf="${v}" class="${pf()===v?'on':''}">${l}</button>`;
+ const w=(v,l)=>`<button type="button" data-view="${v}" class="${(S.meta.view||'avg')===v?'on':''}">${l}</button>`;
+ return `<div class="bar"><div class="seg">${b('all','Beide')}${b('jokic','Jokić')}${b('doncic','Dončić')}</div>${withView?`<div class="seg">${w('avg','Ø pro Spiel')}${w('sum','Summen')}</div>`:''}</div>`;
+}
+function totalsAll(pid){const o={};for(const t of ['RS','PO','PRE'])o[t]=sum(merged(pid,t));o.ALL=sum([o.RS,o.PO,o.PRE].map(x=>({...x,dd:x.ddUnk?null:x.dd,tw:x.tw,tl:x.tl,g:x.g})));o.ALL.dd=o.RS.dd+o.PO.dd+o.PRE.dd;o.ALL.ddUnk=o.RS.ddUnk||o.PO.ddUnk||o.PRE.ddUnk;o.ALL.tw=o.RS.tw+o.PO.tw+o.PRE.tw;o.ALL.tl=o.RS.tl+o.PO.tl+o.PRE.tl;return o}
+function header(){
+ applyColors();
+ for(const pid of PIDS){const k=pid==='jokic'?'j':'d';const T=totalsAll(pid).ALL;
+  $(`#h${k}-p`).textContent=nf(T.pts);
+  $(`#h${k}-t`).innerHTML=`<span><b>${nf(T.reb)}</b>Rebounds</span><span><b>${nf(T.ast)}</b>Assists</span><span><b>${nf(T.g)}</b>Spiele</span>`;
+  $(`#h${k}-tm`).textContent=TN[S.meta.team[pid]]||S.meta.team[pid];}
+}
+function vStart(){
+ const cur=curSeason();let h='';
+ for(const pid of PIDS){const p=P[pid];const pend=pending(pid);
+  if(pend.length)h+=`<div class="alert"><div><b>${p.short}: ${pend.length===1?'1 Spiel':pend.length+' Spiele'} ohne Werte</b><div class="note">Letztes: ${esc(dLoc(pend[pend.length-1].date))} ${pend[pend.length-1].home?'vs':'@'} ${esc(pend[pend.length-1].opp)} (${pend[pend.length-1].res==='W'?'Sieg':'Niederlage'})</div></div><button class="btn" type="button" data-enter="${pid}" data-eid="${esc(pend[0].id)}">Werte eintragen</button></div>`;
+  else if(!S.sched[S.meta.team[pid]]){const le=lastEntry(pid);if(le&&le<ymd(new Date(Date.now()-36*3600e3)))h+=`<div class="alert"><div><b>${p.short}: seit ${esc(dLoc(le))} nichts erfasst</b><div class="note">Ohne Online-Abruf bitte neue Spiele nachtragen.</div></div><button class="btn" type="button" data-enter="${pid}">Spiel eintragen</button></div>`}
+ }
+ h+=filterBar(false)+'<div class="grid2">';
+ for(const pid of pids()){const p=P[pid];const A=totalsAll(pid);const cs=merged(pid,'RS').filter(r=>r.s===cur);const C=sum(cs);const csP=merged(pid,'PO').filter(r=>r.s===cur);const tm=S.meta.team[pid];
+  const pw=cs.reduce((a,r)=>a+(r.pw||0),0),pl=cs.reduce((a,r)=>a+(r.pl||0),0);const ng=nextGame(pid);
+  const rows=allAw(pid);const cnt=k=>(rows.find(r=>r[0]===k)||[,,[]])[2].length;
+  const chips=[['MVP','MVP'],['FMVP','Finals-MVP'],['CH','Meister'],['AS','All-Star'],['N1','All-NBA 1st'],['N2','All-NBA 2nd'],['N3','All-NBA 3rd'],['SC','Top-Scorer'],['ROY','Rookie d. J.']].filter(([k])=>cnt(k)).map(([k,l])=>`<span class="chip g">${cnt(k)}× ${l}</span>`).join('');
+  h+=`<section class="card ${p.cls}"><h2 class="${pid==='jokic'?'hl':'hd'}">${p.name} ${tag(tm)}</h2>
+  <div class="note">${esc(TN[tm]||tm)} · Trainer ${esc(defCoach(pid,tm,cur)||'–')}</div>
+  <h3 style="margin-top:14px">Karriere gesamt (alle drei Bereiche)</h3>
+  <div class="k"><div><b class="num">${nf(A.ALL.pts)}</b><span>Punkte</span></div><div><b class="num">${nf(A.ALL.reb)}</b><span>Rebounds</span></div><div><b class="num">${nf(A.ALL.ast)}</b><span>Assists</span></div></div>
+  <div class="row"><span>Regular Season</span><b>${nf(A.RS.g)} Sp. · ${nf(A.RS.pts)} / ${nf(A.RS.reb)} / ${nf(A.RS.ast)}</b></div>
+  <div class="row"><span>Playoffs</span><b>${nf(A.PO.g)} Sp. · ${nf(A.PO.pts)} / ${nf(A.PO.reb)} / ${nf(A.PO.ast)}</b></div>
+  <div class="row"><span>Preseason</span><b>${A.PRE.g?nf(A.PRE.g)+' Sp. · '+nf(A.PRE.pts)+' / '+nf(A.PRE.reb)+' / '+nf(A.PRE.ast):'wird online geladen'}</b></div>
+  <h3 style="margin-top:16px">Saison ${lab(cur)}</h3>
+  <div class="k"><div><b class="num">${avg(C.pts,C.g)}</b><span>Punkte Ø</span></div><div><b class="num">${avg(C.reb,C.g)}</b><span>Rebounds Ø</span></div><div><b class="num">${avg(C.ast,C.g)}</b><span>Assists Ø</span></div></div>
+  <div class="row"><span>Spiele</span><b>${nf(C.g)}</b></div>
+  <div class="row"><span>Double-Double / Triple-Double</span><b>${C.ddUnk?'–':nf(C.dd)} / ${nf(C.td)}</b></div>
+  <div class="row"><span>Team-Bilanz</span><b>${C.tw+C.tl?nf(C.tw)+'–'+nf(C.tl)+' ('+pct(C.tw,C.tl)+')':'wird online geladen'}</b></div>
+  <div class="row"><span>Bilanz in seinen Spielen</span><b>${pw+pl?nf(pw)+'–'+nf(pl)+' ('+pct(pw,pl)+')':'–'}</b></div>
+  ${csP.length?`<div class="row"><span>Playoffs ${lab(cur)}</span><b>${nf(sum(csP).g)} Sp.</b></div>`:''}
+  <div class="row"><span>Nächstes Spiel</span><b>${ng?esc(dtLoc(ng.date))+' · '+(ng.home?'vs ':'@ ')+esc(ng.opp)+(ng.t==='PRE'?' (Preseason)':ng.t==='PO'?' (Playoffs)':''):'nach dem Online-Abruf'}</b></div>
+  <h3 style="margin-top:16px">All-Time-Platz (Regular Season)</h3>
+  <div class="rk">${rankHtml('pts',A.RS.pts)}${rankHtml('reb',A.RS.reb)}${rankHtml('ast',A.RS.ast)}</div>
+  <div class="chips">${chips}</div>
+  <p style="margin:14px 0 0"><button class="btn s" type="button" data-enter="${pid}">Spiel manuell eintragen</button></p>
+  </section>`}
+ h+='</div><p class="note">All-Time-Ränge: NBA/ABA-Karriere, Regular Season, Liste Stand 03.12.2026 (Basketball-Reference). Die Summen der beiden laufen live mit; die Werte der übrigen aktiven Spieler bleiben auf diesem Stand.</p>';
+ return h;
+}
+function vTable(t){
+ const view=S.meta.view||'avg';const cur=curSeason();
+ let h=filterBar(true);
+ if(t==='PRE')h+=`<p class="note">Preseason-Werte kommen automatisch von ESPN, sobald die App auf dem Home-Bildschirm online ist (einmalig alle Saisons seit Karrierebeginn). Manuelle Einträge sind jederzeit möglich.</p>`;
+ for(const pid of pids()){const p=P[pid];const rows=merged(pid,t);
+  h+=`<section class="sec"><h3 class="${pid==='jokic'?'hl':'hd'}">${p.name} · ${TL[t]}</h3>`;
+  if(!rows.length){h+=`<div class="card note">Noch keine Daten. ${t==='PRE'?'Werden beim nächsten Online-Abruf geladen.':''}</div></section>`;continue}
+  const PO=t==='PO';
+  h+=`<div class="scroll"><table><thead><tr><th>Saison</th><th class="l">Team</th><th class="l">Trainer</th><th>Sp.</th><th>${view==='avg'?'Pkt Ø':'Pkt'}</th><th>${view==='avg'?'Reb Ø':'Reb'}</th><th>${view==='avg'?'Ast Ø':'Ast'}</th><th>DD</th><th>TD</th><th>Team S–N</th><th>Team %</th>${PO?'<th class="l">Runde</th><th class="l">Gegner</th>':''}<th class="l">Auszeichnungen / Notiz</th></tr></thead><tbody>`;
+  const cell=(a,g)=>view==='avg'?avg(a,g):nf(a);
+  for(const r of rows){const aw=t==='RS'?awSeason(pid,r.s):(PO&&r.round==='NBA-Meister'?'Meister'+(allAw(pid).find(x=>x[0]==='FMVP')[2].includes(r.s)?' · Finals-MVP':''):'');
+   const live=r.s===cur?' <span class="note">läuft</span>':'';
+   h+=`<tr class="click${r.g?'':' dim'}" data-edit="${pid}|${t}|${r.s}|${esc(r.team)}"><td>${lab(r.s)}${live}</td><td class="l">${tag(r.team)}</td><td class="l">${esc(r.coach||'–')}</td><td>${nf(r.g)}</td><td>${cell(r.pts,r.g)}</td><td>${cell(r.reb,r.g)}</td><td>${cell(r.ast,r.g)}</td><td>${r.dd==null?'–':nf(r.dd)}</td><td>${nf(r.td)}</td><td>${r.tw!=null?nf(r.tw)+'–'+nf(r.tl):'–'}</td><td>${r.tw!=null?pct(r.tw,r.tl):'–'}</td>${PO?`<td class="l">${esc(r.round||'–')}</td><td class="l">${esc(r.opp||'–')}</td>`:''}<td class="l">${aw?'<span class="aw">'+esc(aw)+'</span>':''}${r.note?' <span class="note">'+esc(r.note)+'</span>':''}</td></tr>`}
+  const teams=[...new Set(rows.map(r=>r.team))];
+  const sumRow=(lbl,arr,cls)=>{const o=sum(arr);return `<tr class="${cls}"><td>${lbl}</td><td class="l"></td><td class="l">${o.seasons} ${o.seasons===1?'Saison':'Saisons'}</td><td>${nf(o.g)}</td><td>${avg(o.pts,o.g)}<br><span class="note">${nf(o.pts)}</span></td><td>${avg(o.reb,o.g)}<br><span class="note">${nf(o.reb)}</span></td><td>${avg(o.ast,o.g)}<br><span class="note">${nf(o.ast)}</span></td><td>${nf(o.dd)}${o.ddUnk?'*':''}</td><td>${nf(o.td)}</td><td>${o.tw+o.tl?nf(o.tw)+'–'+nf(o.tl):'–'}</td><td>${pct(o.tw,o.tl)}</td>${PO?'<td class="l"></td><td class="l"></td>':''}<td class="l"></td></tr>`};
+  if(teams.length>1)for(const tm of teams)h+=sumRow(`Mit ${esc(tm)}`,rows.filter(r=>r.team===tm),'sum');
+  h+=sumRow('Gesamt',rows,'tot');
+  h+=`</tbody></table></div><p class="note">Zeile antippen zum Bearbeiten (Trainer, Team-Bilanz, Runde …). In den Summenzeilen: Ø oben, Gesamtsumme darunter.${rows.some(r=>r.dd==null)?' * Double-Doubles der laufenden Saison erscheinen nach dem ersten Online-Abruf.':''}</p></section>`;
+ }
+ return h;
+}
+function vGesamt(){
+ let h=filterBar(false);
+ const line=(lbl,o,cls='')=>`<tr class="${cls}"><td>${lbl}</td><td>${nf(o.g)}</td><td>${nf(o.pts)}</td><td>${nf(o.reb)}</td><td>${nf(o.ast)}</td><td>${avg(o.pts,o.g)}</td><td>${avg(o.reb,o.g)}</td><td>${avg(o.ast,o.g)}</td><td>${nf(o.dd)}${o.ddUnk?'*':''}</td><td>${nf(o.td)}</td><td>${o.tw+o.tl?nf(o.tw)+'–'+nf(o.tl):'–'}</td><td>${pct(o.tw,o.tl)}</td></tr>`;
+ const head='<thead><tr><th>Bereich</th><th>Sp.</th><th>Punkte</th><th>Rebounds</th><th>Assists</th><th>Pkt Ø</th><th>Reb Ø</th><th>Ast Ø</th><th>DD</th><th>TD</th><th>Team S–N</th><th>Team %</th></tr></thead>';
+ for(const pid of pids()){const p=P[pid];const A=totalsAll(pid);
+  h+=`<section class="sec"><h3 class="${pid==='jokic'?'hl':'hd'}">${p.name} – alle Bereiche</h3><div class="scroll"><table>${head}<tbody>${line('Regular Season',A.RS)}${line('Playoffs',A.PO)}${line('Preseason',A.PRE)}${line('Gesamt',A.ALL,'tot')}</tbody></table></div>`;
+  const teams=[...new Set(['RS','PO','PRE'].flatMap(t=>merged(pid,t).map(r=>r.team)))];
+  h+=`<h3 style="margin-top:16px">Nach Teams</h3><div class="scroll"><table>${head.replace('Bereich','Team / Bereich')}<tbody>`;
+  for(const tm of teams){const o={};for(const t of ['RS','PO','PRE'])o[t]=sum(merged(pid,t).filter(r=>r.team===tm));
+   const all={g:o.RS.g+o.PO.g+o.PRE.g,pts:o.RS.pts+o.PO.pts+o.PRE.pts,reb:o.RS.reb+o.PO.reb+o.PRE.reb,ast:o.RS.ast+o.PO.ast+o.PRE.ast,dd:o.RS.dd+o.PO.dd+o.PRE.dd,ddUnk:o.RS.ddUnk||o.PO.ddUnk||o.PRE.ddUnk,td:o.RS.td+o.PO.td+o.PRE.td,tw:o.RS.tw+o.PO.tw+o.PRE.tw,tl:o.RS.tl+o.PO.tl+o.PRE.tl};
+   h+=line(`${tag(tm)} Regular`,o.RS)+line(`${tag(tm)} Playoffs`,o.PO)+line(`${tag(tm)} Preseason`,o.PRE)+line(`${tag(tm)} gesamt`,all,'sum')}
+  h+='</tbody></table></div>';
+  const tr=(S.meta.trades||[]).filter(x=>x.pid===pid);
+  if(tr.length)h+=`<p class="note">Wechsel: ${tr.map(x=>esc(dLoc(x.date))+' '+esc(x.from)+' → '+esc(x.to)).join(' · ')}</p>`;
+  h+='</section>';
+ }
+ if(pf()==='all'){const a=totalsAll('jokic').ALL,b=totalsAll('doncic').ALL;
+  const r=(l,x,y,d)=>`<tr><td>${l}</td><td>${d?avg(x[0],x[1]):nf(x)}</td><td>${d?avg(y[0],y[1]):nf(y)}</td></tr>`;
+  h+=`<section class="sec"><h3>Direkter Vergleich (alles zusammen)</h3><div class="scroll"><table><thead><tr><th>Wert</th><th>Jokić</th><th>Dončić</th></tr></thead><tbody>${r('Spiele',a.g,b.g)}${r('Punkte',a.pts,b.pts)}${r('Rebounds',a.reb,b.reb)}${r('Assists',a.ast,b.ast)}${r('Punkte Ø',[a.pts,a.g],[b.pts,b.g],1)}${r('Rebounds Ø',[a.reb,a.g],[b.reb,b.g],1)}${r('Assists Ø',[a.ast,a.g],[b.ast,b.g],1)}${r('Triple-Doubles',a.td,b.td)}<tr><td>Team-Bilanz</td><td>${nf(a.tw)}–${nf(a.tl)} (${pct(a.tw,a.tl)})</td><td>${nf(b.tw)}–${nf(b.tl)} (${pct(b.tw,b.tl)})</td></tr></tbody></table></div></section>`}
+ return h;
+}
+function vAw(){
+ let h=filterBar(false)+'<div class="grid2">';
+ for(const pid of pids()){const p=P[pid];
+  h+=`<section class="card ${p.cls}"><h2 class="${pid==='jokic'?'hl':'hd'}">${p.name}</h2>`;
+  for(const [k,l,ys] of allAw(pid)){h+=`<div class="row"><span>${esc(l)}</span><b>${ys.length?ys.length+'×':'–'}</b></div>`;if(ys.length)h+=`<ol class="aw-l note">${ys.map(y=>`<li>${lab(y)}</li>`).join('')}</ol>`}
+  h+=`<h3 style="margin-top:14px">Weitere</h3>${AW_X[pid].map(x=>`<div class="row"><span>${esc(x)}</span><b></b></div>`).join('')}</section>`}
+ h+=`</div><section class="card"><h3>Neue Auszeichnung erfassen</h3><p class="note">Z. B. All-Star 2027 oder eine neue All-NBA-Wahl. Die Nummerierung zählt automatisch weiter.</p>
+ <form class="f" id="awForm"><label>Spieler<select name="pid"><option value="jokic">Jokić</option><option value="doncic">Dončić</option></select></label>
+ <label>Auszeichnung<select name="k">${AW.jokic.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select></label>
+ <label>Saison<select name="s">${Array.from({length:6},(_,i)=>curSeason()-1+i).map(s=>`<option value="${s}"${s===curSeason()?' selected':''}>${lab(s)}</option>`).join('')}</select></label>
+ <label>&nbsp;<button class="btn" type="submit">Hinzufügen</button></label></form>
+ ${(S.meta.awX||[]).length?'<div style="margin-top:10px">'+S.meta.awX.map((a,i)=>`<div class="row"><span>${P[a.pid].short} · ${esc(AW_SHORT[a.k])} ${lab(a.s)}</span><button class="btn x" type="button" data-delaw="${i}">Entfernen</button></div>`).join('')+'</div>':''}</section>`;
+ return h;
+}
+function vInput(){
+ const cur=curSeason();
+ const mg=S.games.filter(g=>g.src==='manual').sort((a,b)=>new Date(b.date)-new Date(a.date));
+ const ls=S.meta.lastSync?new Date(S.meta.lastSync).toLocaleString('de-DE'):'noch nie';
+ let h=`<section class="card"><h2>Spiel eintragen</h2><p class="note">Nur nötig, wenn kein Online-Abruf möglich ist. Ein späterer Abruf ersetzt manuelle Werte desselben Tages automatisch.</p>${gameForm({})}</section>`;
+ h+=`<section class="card"><h2>Automatik</h2>
+ <div class="row"><span>Datenquelle</span><b>ESPN (Spielprotokolle, Spielpläne, aktuelles Team)</b></div>
+ <div class="row"><span>Letzter Abruf</span><b>${esc(ls)}</b></div>
+ <div class="row"><span>Aktuelle Teams</span><b>Jokić ${tag(S.meta.team.jokic)} · Dončić ${tag(S.meta.team.doncic)}</b></div>
+ <div class="row"><span>Preseason-Historie</span><b>${S.meta.backfill.jokic&&S.meta.backfill.doncic?'geladen':'beim ersten Online-Start'}</b></div>
+ <p class="note">Beim Öffnen und alle 15 Minuten prüft die App, ob ein Spiel war, lädt Punkte, Rebounds, Assists und Sieg/Niederlage und erkennt einen Teamwechsel selbst. Spiele ohne Einsatz werden als „nicht gespielt“ markiert.</p>
+ <p><button class="btn" type="button" id="syncNow">Jetzt abrufen</button> <button class="btn s" type="button" id="reBack">Preseason neu laden</button></p></section>`;
+ h+=`<section class="card"><h2>Wechsel / Trade erfassen</h2><p class="note">Wird online automatisch erkannt. Hier manuell, falls offline.</p>
+ <form class="f" id="trForm"><label>Spieler<select name="pid"><option value="jokic">Jokić</option><option value="doncic">Dončić</option></select></label>
+ <label>Neues Team<select name="to">${Object.keys(TN).sort().map(k=>`<option value="${k}">${esc(TN[k])}</option>`).join('')}</select></label>
+ <label>Datum<input type="date" name="date" value="${today()}"></label><label>Trainer neues Team<input name="coach" placeholder="z. B. J. Mustermann"></label>
+ <label>&nbsp;<button class="btn" type="submit">Speichern</button></label></form></section>`;
+ h+=`<section class="card"><h2>Speicher & Sicherung</h2><div id="stor" class="note">Speicher wird geprüft …</div>
+ <p><button class="btn s" type="button" id="exp">Sicherung herunterladen</button> <button class="btn s" type="button" id="cpy">Sicherung kopieren</button> <label style="display:inline-flex" class="btn s">Sicherung laden<input type="file" id="imp" accept=".json,application/json" hidden></label></p>
+ <p><button class="btn x" type="button" id="reset">Alles auf Ausgangsdaten zurücksetzen</button></p></section>`;
+ if(mg.length)h+=`<section class="card"><h2>Manuell erfasste Spiele</h2>${mg.map(g=>`<div class="row"><span>${P[g.pid].short} · ${esc(dLoc(g.date))} ${g.home?'vs':'@'} ${esc(g.opp)} · ${g.res==='W'?'S':'N'} · ${nf(g.pts)}/${nf(g.reb)}/${nf(g.ast)} · ${TL[g.t]}</span><button class="btn x" type="button" data-delg="${esc(g.id)}">Löschen</button></div>`).join('')}</section>`;
+ return h;
+}
+function gameForm(pre){
+ const pid=pre.pid||'jokic';const team=pre.team||S.meta.team[pid];
+ const opts=Object.keys(TN).sort().map(k=>`<option value="${k}"${k===pre.opp?' selected':''}>${esc(TN[k])}</option>`).join('');
+ return `<form class="f" id="gForm" data-eid="${esc(pre.id||'')}">
+ <label>Spieler<select name="pid">${PIDS.map(p=>`<option value="${p}"${p===pid?' selected':''}>${P[p].short}</option>`).join('')}</select></label>
+ <label>Datum<input type="date" name="date" required value="${esc(pre.date?dayOf(pre.date):today())}"></label>
+ <label>Bereich<select name="t">${['RS','PO','PRE'].map(t=>`<option value="${t}"${t===(pre.t||'RS')?' selected':''}>${TL[t]}</option>`).join('')}</select></label>
+ <label>Für Team<select name="team">${Object.keys(TN).sort().map(k=>`<option value="${k}"${k===team?' selected':''}>${esc(k)}</option>`).join('')}</select></label>
+ <label>Gegner<select name="opp">${opts}</select></label>
+ <label>Ort<select name="home"><option value="1"${pre.home!==false?' selected':''}>Heim</option><option value="0"${pre.home===false?' selected':''}>Auswärts</option></select></label>
+ <label>Ergebnis<select name="res"><option value="W"${pre.res!=='L'?' selected':''}>Sieg</option><option value="L"${pre.res==='L'?' selected':''}>Niederlage</option></select></label>
+ <label>Punkte<input type="number" inputmode="numeric" name="pts" min="0" max="100" required></label>
+ <label>Rebounds<input type="number" inputmode="numeric" name="reb" min="0" max="60" required></label>
+ <label>Assists<input type="number" inputmode="numeric" name="ast" min="0" max="40" required></label>
+ <label>Steals (opt.)<input type="number" inputmode="numeric" name="stl" min="0" max="20"></label>
+ <label>Blocks (opt.)<input type="number" inputmode="numeric" name="blk" min="0" max="20"></label>
+ <label>&nbsp;<button class="btn" type="submit">Speichern</button></label>
+ ${pre.id?`<label>&nbsp;<button class="btn s" type="button" id="dnpBtn">Nicht gespielt</button></label>`:''}
+ </form>`;
+}
+function openSheet(html){$('#sheet').innerHTML=html;$('#ov').classList.add('on')}
+function closeSheet(){$('#ov').classList.remove('on')}
+function openEnter(pid,eid){
+ let pre={pid,team:S.meta.team[pid]};
+ if(eid){const e=pending(pid).find(x=>x.id===eid);if(e)pre={...pre,id:e.id,date:e.date,opp:e.opp,home:e.home,res:e.res,t:e.t}}
+ openSheet(`<h2>Spiel eintragen · ${P[pid].short}</h2>${gameForm(pre)}<p><button class="btn s" type="button" data-close>Abbrechen</button></p>`);
+}
+function openEdit(key){
+ const [pid,t,s,team]=key.split('|');const r=merged(pid,t).find(x=>x.s===+s&&x.team===team);if(!r)return;
+ const hist=!(r.virt||r.fromGames||r.seedUntil)&&r.g>0;const autoRec=r.twAuto;
+ openSheet(`<h2>${P[pid].short} · ${TL[t]} ${lab(+s)} ${tag(team)}</h2>
+ <form class="f" id="eForm" data-key="${esc(key)}">
+ <label>Trainer<input name="coach" value="${esc(r.coach)}"></label>
+ <label>Team Siege${autoRec?' (auto)':''}<input type="number" name="tw" value="${r.twAuto?'':esc(r.tw??'')}" placeholder="${autoRec?esc(r.tw):''}"></label>
+ <label>Team Niederl.<input type="number" name="tl" value="${r.twAuto?'':esc(r.tl??'')}" placeholder="${autoRec?esc(r.tl):''}"></label>
+ ${t==='PO'?`<label>Runde<select name="round">${['','Viertelfinale West','Halbfinale West','Finale West','NBA-Finale','NBA-Meister'].map(x=>`<option${x===r.round?' selected':''}>${x}</option>`).join('')}</select></label><label>Gegner<input name="opp" value="${esc(r.opp)}"></label>`:''}
+ ${hist?`<label>Spiele<input type="number" name="g" value="${r.g}"></label><label>Punkte (Summe)<input type="number" name="pts" value="${r.pts}"></label><label>Rebounds (Summe)<input type="number" name="reb" value="${r.reb}"></label><label>Assists (Summe)<input type="number" name="ast" value="${r.ast}"></label><label>Double-Doubles<input type="number" name="dd" value="${r.dd??''}"></label><label>Triple-Doubles<input type="number" name="td" value="${r.td}"></label>`:''}
+ <label style="grid-column:1/-1">Notiz<input name="note" value="${esc(r.note)}"></label>
+ <label>&nbsp;<button class="btn" type="submit">Speichern</button></label><label>&nbsp;<button class="btn s" type="button" data-close>Abbrechen</button></label></form>
+ ${hist?'':'<p class="note">Spiele, Punkte, Rebounds und Assists dieser Saison werden aus den einzelnen Spielen berechnet.</p>'}`);
+}
+function render(){
+ header();
+ const r=(location.hash||'#start').slice(1);
+ for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.getAttribute('href')==='#'+r);
+ const v={start:vStart,regular:()=>vTable('RS'),playoffs:()=>vTable('PO'),preseason:()=>vTable('PRE'),gesamt:vGesamt,ehrungen:vAw,eingabe:vInput}[r]||vStart;
+ $('#main').innerHTML=v();
+ if(r==='eingabe')storInfo();
+}
+async function storInfo(){const el=$('#stor');if(!el)return;let t=`Gespeichert auf diesem Gerät (IndexedDB, ohne 5-MB-Grenze) · ${nf(S.games.length)} Einzelspiele · ${nf(S.rows.length)} Saisonzeilen.`;
+ try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();t+=` Belegt ${nf((e.usage||0)/1048576,1)} MB von ca. ${nf((e.quota||0)/1048576,0)} MB.`}if(navigator.storage&&navigator.storage.persisted){t+=(await navigator.storage.persisted())?' Dauerhaft geschützt.':' Dauerhaft-Schutz angefragt.'}}catch(e){}
+ if(!DB.db)t='Speichern ist in dieser Ansicht nicht möglich – Daten gelten nur bis zum Schließen. Nutze die App-Version auf dem Home-Bildschirm.';el.textContent=t}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button,tr[data-edit]');if(!b)return;
+ if(b.dataset.pf){S.meta.pf=b.dataset.pf;save();render();return}
+ if(b.dataset.view){S.meta.view=b.dataset.view;save();render();return}
+ if(b.dataset.enter){openEnter(b.dataset.enter,b.dataset.eid);return}
+ if(b.dataset.edit){openEdit(b.dataset.edit);return}
+ if(b.hasAttribute('data-close')){closeSheet();return}
+ if(b.dataset.delg){S.games=S.games.filter(g=>g.id!==b.dataset.delg);save();render();toast('Spiel gelöscht');return}
+ if(b.dataset.delaw){S.meta.awX.splice(+b.dataset.delaw,1);save();render();return}
+ if(b.id==='syncBtn'||b.id==='syncNow'){sync(true);return}
+ if(b.id==='reBack'){S.meta.backfill={};S.meta.schedBack=false;save();sync(true);return}
+ if(b.id==='dnpBtn'){const f=b.closest('form');const pid=f.pid.value;S.meta.dnp[pid].push(f.dataset.eid);save();closeSheet();render();toast('Als „nicht gespielt“ markiert');return}
+ if(b.id==='exp'){const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jokic-doncic-sicherung-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Sicherung erstellt');return}
+ if(b.id==='cpy'){try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Sicherung kopiert')}catch(e){toast('Kopieren nicht möglich')}return}
+ if(b.id==='reset'){if(b.dataset.sure){S={rows:seedRows(),games:[],sched:{},meta:defMeta()};save();render();toast('Zurückgesetzt')}else{b.dataset.sure='1';b.textContent='Wirklich zurücksetzen? Nochmals tippen'}return}
+});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+document.addEventListener('submit',ev=>{
+ const f=ev.target;ev.preventDefault();
+ if(f.id==='gForm'){const d=new FormData(f);const date=d.get('date')+'T20:00:00';const pid=d.get('pid');
+  const g={id:f.dataset.eid||('m'+Date.now()),pid,s:seasonOf(date),t:d.get('t'),team:d.get('team'),date,opp:d.get('opp'),home:d.get('home')==='1',res:d.get('res'),pts:+d.get('pts')||0,reb:+d.get('reb')||0,ast:+d.get('ast')||0,stl:+d.get('stl')||0,blk:+d.get('blk')||0,src:'manual'};
+  S.games=S.games.filter(x=>!(x.pid===pid&&x.t===g.t&&dayOf(x.date)===dayOf(date)));S.games.push(g);save();closeSheet();render();toast('Spiel gespeichert');return}
+ if(f.id==='eForm'){const [pid,t,s,team]=f.dataset.key.split('|');const d=new FormData(f);let r=S.rows.find(x=>x.pid===pid&&x.t===t&&x.s===+s&&x.team===team);
+  if(!r){r={pid,t,s:+s,team,g:0,pts:0,reb:0,ast:0,dd:0,td:0,tw:null,tl:null,coach:'',round:'',opp:'',note:'',fromGames:true};S.rows.push(r)}
+  r.coach=d.get('coach')||'';r.note=d.get('note')||'';const tw=d.get('tw'),tl=d.get('tl');r.tw=tw===''?null:+tw;r.tl=tl===''?null:+tl;if(r.tw!=null&&r.tl==null)r.tl=0;
+  if(d.has('round'))r.round=d.get('round');if(d.has('opp'))r.opp=d.get('opp');
+  if(d.has('g')){for(const k of ['g','pts','reb','ast','td'])r[k]=+d.get(k)||0;r.dd=d.get('dd')===''?null:+d.get('dd')}
+  save();closeSheet();render();toast('Gespeichert');return}
+ if(f.id==='awForm'){const d=new FormData(f);S.meta.awX=S.meta.awX||[];S.meta.awX.push({pid:d.get('pid'),k:d.get('k'),s:+d.get('s')});save();render();toast('Auszeichnung erfasst');return}
+ if(f.id==='trForm'){const d=new FormData(f);const pid=d.get('pid'),to=d.get('to');if(to===S.meta.team[pid]){toast('Spielt bereits dort');return}
+  S.meta.trades.push({pid,date:d.get('date'),from:S.meta.team[pid],to});S.meta.team[pid]=to;
+  const coach=d.get('coach');if(coach)S.rows.push({pid,t:'RS',s:seasonOf(d.get('date')+'T12:00:00'),team:to,g:0,pts:0,reb:0,ast:0,dd:0,td:0,tw:null,tl:null,coach,round:'',opp:'',note:'ab Trade '+dLoc(d.get('date')),fromGames:true});
+  save();render();toast('Wechsel gespeichert – neue Spiele zählen für '+to);return}
+});
+document.addEventListener('change',async ev=>{
+ if(ev.target.id==='imp'){const file=ev.target.files[0];if(!file)return;try{const o=JSON.parse(await file.text());if(!Array.isArray(o.rows)||!Array.isArray(o.games)||!o.meta)throw 0;S=o;S.sched=S.sched||{};save();render();toast('Sicherung geladen')}catch(e){toast('Datei ist keine gültige Sicherung')}}
+ if(ev.target.name==='pid'&&ev.target.form&&ev.target.form.id==='gForm'){ev.target.form.team.value=S.meta.team[ev.target.value]}
+});
+window.addEventListener('hashchange',render);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(S.meta.lastSync||0)>10*60e3)sync(false)});
+
+/* ---------- Start ---------- */
+(async()=>{
+ const ok=await DB.open();
+ let st=ok?await DB.get('state'):null;
+ if(!st){try{const ls=localStorage.getItem('jd-state');if(ls)st=JSON.parse(ls)}catch(e){}}
+ if(st&&st.rows&&st.meta){S=st;S.meta={...defMeta(),...S.meta};S.sched=S.sched||{};S.games=S.games||[]}
+ else{S={rows:seedRows(),games:[],sched:{},meta:defMeta()};save()}
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator&&!isEmbedded()){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+ render();
+ setSt(S.meta.lastSync?'Letzter Abruf: '+new Date(S.meta.lastSync).toLocaleString('de-DE'):'Noch kein Online-Abruf');
+ sync(false);
+ setInterval(()=>{if(!document.hidden)sync(false)},15*60e3);
+})();
+}
+</script>
+</body>
+</html>
