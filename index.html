@@ -194,6 +194,7 @@ const SEED=[
 ['doncic',2026,'PO','LAL',0,0,0,0,0,0,4,6,'JJ Redick','Halbfinale West','Oklahoma City Thunder','verletzt – kein Einsatz']
 ];
 const SEED_VERSION=1;
+const APP_VERSION='1.4 vom 04.12.2026';
 
 /* Auszeichnungen: Saison-Endjahr */
 const AW={
@@ -246,7 +247,13 @@ const save=()=>{clearTimeout(saveT);saveT=setTimeout(async()=>{await DB.put('sta
 /* ---------- Berechnung ---------- */
 const isDD=g=>[g.pts,g.reb,g.ast,g.stl||0,g.blk||0].filter(v=>v>=10).length;
 function schedRec(team,s,t){const l=S.sched?.[team]?.[s]?.[t];if(!l)return null;let w=0,lo=0;for(const e of l){if(e.done&&e.res==='W')w++;else if(e.done&&e.res==='L')lo++}return w+lo?{w,l:lo}:null}
-function defCoach(pid,team,s){const r=S.rows.filter(x=>x.pid===pid&&x.team===team&&x.coach).sort((a,b)=>b.s-a.s)[0];return r?r.coach:''}
+function defCoach(pid,team,s,t){
+ /* Trainer der jeweiligen Saison: zuerst die Regular-Season-Zeile derselben Saison (Preseason = Saisonbeginn, bei Wechsel also der erste Trainer), sonst die letzte Saison davor */
+ const same=S.rows.find(x=>x.pid===pid&&x.team===team&&x.s===s&&x.t==='RS'&&x.coach);
+ if(same)return t==='PRE'?same.coach.split(' / ')[0]:same.coach;
+ const prev=S.rows.filter(x=>x.pid===pid&&x.team===team&&x.coach&&x.s<=s).sort((a,b)=>b.s-a.s)[0];
+ if(prev)return prev.coach.split(' / ').pop();
+ const any=S.rows.filter(x=>x.pid===pid&&x.team===team&&x.coach).sort((a,b)=>a.s-b.s)[0];return any?any.coach.split(' / ')[0]:''}
 function merged(pid,t){
  const map=new Map();
  S.rows.forEach((r,i)=>{if(r.pid===pid&&r.t===t)map.set(r.s+'|'+r.team,{...r,_o:i})});
@@ -254,7 +261,7 @@ function merged(pid,t){
  for(const g of S.games){if(g.pid!==pid||g.t!==t)continue;(groups[g.s+'|'+g.team]=groups[g.s+'|'+g.team]||[]).push(g)}
  for(const k in groups){
   let r=map.get(k);const gs=groups[k];
-  if(!r){const [s,team]=k.split('|');r={pid,t,s:+s,team,g:0,pts:0,reb:0,ast:0,dd:0,td:0,tw:null,tl:null,coach:defCoach(pid,team,+s),round:'',opp:'',note:'',virt:true,_o:1e6+Math.min(...gs.map(x=>+new Date(x.date)))};map.set(k,r)}
+  if(!r){const [s,team]=k.split('|');r={pid,t,s:+s,team,g:0,pts:0,reb:0,ast:0,dd:0,td:0,tw:null,tl:null,coach:defCoach(pid,team,+s,t),round:'',opp:'',note:'',virt:true,_o:1e6+Math.min(...gs.map(x=>+new Date(x.date)))};map.set(k,r)}
   let use=[];
   if(r.seedUntil)use=gs.filter(x=>dayOf(x.date)>r.seedUntil);
   else if(r.virt||r.fromGames||!(r.g>0))use=gs;
@@ -495,6 +502,7 @@ function vInput(){
  <div class="row"><span>Letzter Abruf</span><b>${esc(ls)}</b></div>
  <div class="row"><span>Aktuelle Teams</span><b>Jokić ${tag(S.meta.team.jokic)} · Dončić ${tag(S.meta.team.doncic)}</b></div>
  <div class="row"><span>Preseason-Historie</span><b>${S.meta.backfill.jokic&&S.meta.backfill.doncic?'geladen':'beim ersten Online-Start'}</b></div>
+ <div class="row"><span>App-Version</span><b>${APP_VERSION}</b></div>
  <p class="note">Beim Öffnen und alle 15 Minuten prüft die App, ob ein Spiel war, lädt Punkte, Rebounds, Assists und Sieg/Niederlage und erkennt einen Teamwechsel selbst. Spiele ohne Einsatz werden als „nicht gespielt“ markiert.</p>
  <p><button class="btn" type="button" id="syncNow">Jetzt abrufen</button> <button class="btn s" type="button" id="reBack">Preseason neu laden</button></p></section>`;
  h+=`<section class="card"><h2>Wechsel / Trade erfassen</h2><p class="note">Wird online automatisch erkannt. Hier manuell, falls offline.</p>
@@ -611,7 +619,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
  if(st&&st.rows&&st.meta){S=st;S.meta={...defMeta(),...S.meta};S.sched=S.sched||{};S.games=S.games||[]}
  else{S={rows:seedRows(),games:[],sched:{},meta:defMeta()};save()}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- if('serviceWorker' in navigator&&!isEmbedded()){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+ if('serviceWorker' in navigator&&!isEmbedded()){try{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{})}catch(e){}}
  render();
  setSt(S.meta.lastSync?'Letzter Abruf: '+new Date(S.meta.lastSync).toLocaleString('de-DE'):'Noch kein Online-Abruf');
  sync(false);
